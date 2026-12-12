@@ -1,0 +1,85 @@
+{
+  "id": "pichost-uploader",
+  "name": "PicHost 图床上传器",
+  "description": "在 Nowen 笔记中粘贴/拖拽/插入图片时自动上传到自建图床，并把正文中的图片替换为图床链接。参考 Obsidian PastePic 的行为。",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "publisher": "pichost-uploader",
+  "engines": {
+    "nowen": ">=1.6.5 <2.0.0"
+  },
+  "categories": ["media"],
+  "license": "MIT",
+  "runtime": "sandbox-js",
+  "main": "index.js",
+  "permissions": ["external:fetch", "secrets:use"],
+  "permissionConfig": {
+    "allowAnyHost": true,
+    "allowLocalHttp": true
+  },
+  "connections": [
+    {
+      "id": "pichost-token",
+      "name": "图床 API Token",
+      "type": "api-key-header",
+      "headerName": "Auth-Token",
+      "description": "图床后台生成的 API Token，将作为 Auth-Token 请求头自动发送（推荐，明文不落入插件设置）。请按你所用图床实际要求的请求头名称调整 headerName。"
+    }
+  ],
+  "actions": [
+    {
+      "id": "upload-image",
+      "name": "上传图片到图床",
+      "input": {}
+    }
+  ],
+  "contributes": {
+    "settings": [
+      {
+        "key": "endpoint",
+        "title": "上传接口 URL",
+        "type": "string",
+        "default": "",
+        "description": "填写你的图床上传接口地址，例如 https://你的域名/api/images/upload。留空时请在安装后手动填写。"
+      },
+      {
+        "key": "fieldName",
+        "title": "文件表单字段名",
+        "type": "string",
+        "default": "image",
+        "description": "图床上传接口接收文件 multipart 字段的名称，按你图床的实际要求填写"
+      },
+      {
+        "key": "urlJsonPath",
+        "title": "返回 JSON 中的图片 URL 路径",
+        "type": "string",
+        "default": "items.0.url",
+        "description": "图床返回结构中图片 URL 的点号路径（数组用数字下标），如 items.0.url；留空则自动尝试常见路径"
+      },
+      {
+        "key": "tagNames",
+        "title": "图片标签（可选）",
+        "type": "string",
+        "default": "",
+        "description": "可选。JSON 数组如 [\"Nowen\"] 或逗号分隔如 Nowen,截图；不存在的标签会自动创建（若你的图床支持）"
+      },
+      {
+        "key": "useAuthConnection",
+        "title": "使用 API Token 连接凭证",
+        "type": "boolean",
+        "default": true,
+        "description": "开启后在插件连接的「API Token」中填写 Token，自动以请求头发送（推荐）。关闭则不携带凭证（仅图床允许匿名上传时可用）"
+      }
+    ],
+    "imageUploadHandlers": [
+      {
+        "id": "pichost",
+        "label": "图床（自动上传并替换）",
+        "description": "粘贴/拖拽/选择图片时自动上传到图床，正文中的图片会替换为图床链接",
+        "action": "upload-image",
+        "acceptMimeTypes": ["image/*"],
+        "maxFileBytes": 10485760
+      }
+    ]
+  }
+}
